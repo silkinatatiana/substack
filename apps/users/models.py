@@ -73,6 +73,12 @@ class User(AbstractUser):
         return self.subscriptions.filter(tier=Subscription.Tier.FREE).count()
 
     @property
+    def free_subscriptions(self):
+        from apps.subscriptions.models import Subscription
+
+        return self.subscriptions.filter(tier=Subscription.Tier.FREE)
+
+    @property
     def paid_subscriptions_count(self):
         from apps.subscriptions.models import Subscription
 

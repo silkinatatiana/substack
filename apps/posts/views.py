@@ -1,4 +1,3 @@
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count, Max, Prefetch, Q
 from django.http import Http404
@@ -15,6 +14,8 @@ from apps.subscriptions.models import Subscription
 from .access import post_visible_filter, user_can_view_post
 from .forms import PostForm
 from .models import Post, PostImage
+from ..notifications.models import Notification
+from ..notifications.services import create_notification
 
 
 def _comments_prefetch():
@@ -213,6 +214,18 @@ class PostCreateView(CreateView, LoginRequiredMixin):
         post.save()
         _save_post_images(post, form.cleaned_data.get('images', []))
         messages.success(self.request, 'Пост создан')
+
+        for subscription in self.request.user.subscribers.filter(
+                tier=Subscription.Tier.FREE,
+        ).select_related('subscriber'):
+            create_notification(
+                user_to=subscription.subscriber,
+                user_from=self.request.user,
+                notification_type=Notification.Type.NEW_POST,
+                text=f'{self.request.user.username} опубликовал новый пост\nПерейти',
+                link=post.get_absolute_url(),
+                post=post,
+            )        # todo url вынести
         return redirect('posts:detail', pk=post.pk)
 
     def get_context_data(self, **kwargs):

@@ -11,6 +11,8 @@ from django.template.loader import render_to_string
 
 from apps.intersections.models import LikePost, Comment, LikeComment
 from apps.intersections.services import CommentService
+from apps.notifications.models import Notification
+from apps.notifications.services import create_notification
 from apps.posts.models import Post
 from apps.utils import ensure_user_is_owner
 
@@ -81,12 +83,22 @@ class LikeView(LoginRequiredMixin, View):
                 user=request.user,
                 post=post,
             )
+            if post.author != request.user:
+                create_notification(
+                    user_to=post.author,
+                    user_from=request.user,
+                    notification_type=Notification.Type.NEW_LIKE,
+                    text=f'{request.user.username} поставил(-а) лайк на пост "{post.title[:30]}"',
+                    link=f"/profile/{request.user.id}",
+                    )
+
         is_liked = not like_exists
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
             return JsonResponse({
                 'is_liked': is_liked,
                 'likes_count': post.likes.count(),
             })
+        return redirect('posts:detail', pk=pk)
 
 
 class CommentListView(LoginRequiredMixin, ListView):
@@ -134,15 +146,23 @@ class CommentListView(LoginRequiredMixin, ListView):
 class CreateCommentView(LoginRequiredMixin, View):
     http_method_names = ['post']
 
-    def post(self, request, pk: int):
+    def post(self, request, pk: int): # TODO не лучше бы сюда передавать объект паста, чтобы и id и title и автор?
         is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
-
+        comment_post = Post.objects.get(id=pk)
         result = CommentService.create_comment(
             user=request.user,
             post_id=pk,
             text=request.POST.get('text'),
             parent_id=request.POST.get('parent_id'),
         )
+        if comment_post.author != request.user:
+            create_notification(
+                user_to=comment_post.author,
+                user_from=request.user,
+                notification_type=Notification.Type.NEW_COMMENT,
+                text=f'{request.user.username} оставил(-а) комментарий на пост "{comment_post.title[:30]}"', # TODO вынести маленькую функцию для красивого сокращения длиннных названий
+                link=f"/profile/{request.user.id}"
+            )
         if not result['success']:
             if is_ajax:
                 return JsonResponse({'success': False, 'error': result['error']}, status=400)
@@ -247,10 +267,19 @@ class LikeCommentView(LoginRequiredMixin, View):
                 user=request.user,
                 comment=comment,
             )
+            if comment.user != request.user:
+                create_notification(
+                    user_to=comment.user,
+                    user_from=request.user,
+                    notification_type=Notification.Type.NEW_LIKE,
+                    text=f'{request.user.username} поставил(-а) лайк на комментарий "{comment.text[:30]}"',
+                    link=f"/profile/{request.user.id}"
+                )
         is_liked = not like_exists
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
             return JsonResponse({
                 'is_liked': is_liked,
                 'likes_count': comment.likes.count(),
             })
+        return redirect('posts:detail', pk=comment.post_id)
 

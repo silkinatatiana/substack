@@ -14,11 +14,13 @@ class Notification(TimeStampedModel):
         NEW_POST = "new_post", "Новый пост"
 
     type = models.CharField(choices=Type.choices, verbose_name='Тема')
-    text = models.TextField(verbose_name='Текс уведомления')
-    image_url = models.URLField(verbose_name='Ссылка на изображение')
+    text = models.TextField(verbose_name='Текст уведомления')
+    image_url = models.URLField(verbose_name='Ссылка на изображение', blank=True, default='')
     is_read = models.BooleanField(default=False, verbose_name='Прочитано')
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, primary_key=True)
-    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='notifications', blank=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications_to')
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications_from')
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='notifications', blank=True, null=True)
+    link_to = models.CharField(verbose_name='Ссылка')
 
     class Meta:
         verbose_name = 'Уведомление'

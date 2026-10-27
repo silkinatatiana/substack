@@ -6,6 +6,8 @@ from django.urls import reverse
 from django.views import View
 from django.views.generic import ListView
 
+from apps.notifications.models import Notification
+from apps.notifications.services import create_notification
 from .models import Subscription
 
 User = get_user_model()
@@ -61,6 +63,13 @@ class SubscribeView(LoginRequiredMixin, View):
         )
 
         if created:
+            create_notification(
+                user_to=author,
+                user_from=request.user,
+                notification_type=Notification.Type.NEW_SUBSCRIBER,
+                text=f'{request.user.username} подписался(-ась) на вас',
+                link=f"/profile/{request.user.id}") #todo url вынести
+
             messages.success(request, f'Вы подписались на {author.username}')
         else:
             messages.info(request, 'Вы уже подписаны')
@@ -85,6 +94,12 @@ class UnsubscribeView(LoginRequiredMixin, View):
         ).delete()
 
         if deleted:
+            create_notification(
+                user_to=author,
+                user_from=request.user,
+                notification_type=Notification.Type.NEW_SUBSCRIBER,
+                text=f'{request.user.username} отписался(-ась) от вас',
+                link=f"/profile/{request.user.id}")  # todo url вынести
             messages.success(request, f'Вы отписались от {author.username}')
         else:
             messages.info(request, 'Вы не были подписаны')

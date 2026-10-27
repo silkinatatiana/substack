@@ -9,8 +9,10 @@
     <ul class="notification-list">
         {% for notification in notifications %}
             <li class="notification-item{% if not notification.is_read %} unread{% endif %}">
-                <div class="notification-text">{{ notification.text }}</div>
-                <div class="notification-meta">{{ notification.created_at|date:"d.m.Y H:i" }}</div>
+                <a href="{{ notification.link_to }}" class="notification-link" target="_blank" rel="noopener noreferrer">
+                    <div class="notification-text">{{ notification.text }}</div>
+                    <div class="notification-meta">{{ notification.created_at|date:"d.m.Y H:i" }}</div>
+                </a>
             </li>
         {% endfor %}
     </ul>

@@ -199,8 +199,28 @@ textarea.form-control {
 }
 
 .notification-item {
-    padding: 14px 0;
     border-bottom: 1px solid #eee;
+}
+
+.notification-link {
+    display: block;
+    padding: 14px 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.notification-link:hover {
+    background-color: #f8f8f8;
+    text-decoration: none;
+}
+
+.notification-link:focus {
+    text-decoration: none;
+}
+
+.notification-link:focus-visible {
+    outline: 2px solid #333;
+    outline-offset: 2px;
 }
 
 .notification-item.unread {
