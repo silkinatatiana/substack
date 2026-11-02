@@ -1,0 +1,95 @@
+.notification-filters, .notification-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+}
+.notification-filters {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 8px;
+    background: #f1f2f6;
+}
+.notification-filters button, .notification-toolbar button {
+    width: auto;
+    min-height: 30px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 20px;
+    font-weight: 500;
+    box-shadow: none;
+    transition: background-color .15s;
+}
+.notification-filters button {
+    background: transparent;
+    color: #666;
+}
+.notification-filters button[aria-pressed="true"] {
+    background: #fff;
+    color: #4e5ac7;
+    box-shadow: 0 1px 3px #00000012;
+}
+.notification-filters button:hover, .notification-toolbar button:hover {
+    transform: none;
+}
+#notification-select-all {
+    background: #f1f2f6;
+    color: #555;
+}
+#notification-apply { background: #6670d8; }
+.notification-toolbar button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+.notification-hint, #notification-changes {
+    color: #888;
+    font-size: 12px;
+    font-weight: 400;
+}
+.notification-hint { margin-top: 8px; }
+.notification-list { padding: 0; margin-top: 14px; }
+.notification-item {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 14px 10px;
+    border-left: 2px solid transparent;
+    font-weight: 400;
+}
+.notification-item[hidden] { display: none; }
+.notification-item.unread {
+    background: #f7f7ff;
+    border-left-color: #7880df;
+}
+.notification-item .notification-checkbox {
+    display: block;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    margin: 3px 0 0;
+    accent-color: #667eea;
+    cursor: pointer;
+}
+.notification-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 14px;
+    align-items: start;
+    gap: 8px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.notification-link { padding: 0; }
+.notification-text { font-size: 14px; line-height: 1.5; }
+.unread .notification-text { font-weight: 600; }
+.notification-meta { font-size: 11px; font-weight: 400; }
+.notification-read-status {
+    color: #999;
+    font-size: 13px;
+    line-height: 21px;
+    text-align: center;
+}
+.unread .notification-read-status { color: #667eea; font-size: 10px; }
+#notification-feedback { margin-top: 10px; font-size: 13px; }

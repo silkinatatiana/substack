@@ -146,7 +146,7 @@ class CommentListView(LoginRequiredMixin, ListView):
 class CreateCommentView(LoginRequiredMixin, View):
     http_method_names = ['post']
 
-    def post(self, request, pk: int): # TODO не лучше бы сюда передавать объект паста, чтобы и id и title и автор?
+    def post(self, request, pk: int):
         is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
         comment_post = Post.objects.get(id=pk)
         result = CommentService.create_comment(
@@ -161,7 +161,7 @@ class CreateCommentView(LoginRequiredMixin, View):
                 user_from=request.user,
                 notification_type=Notification.Type.NEW_COMMENT,
                 text=f'{request.user.username} оставил(-а) комментарий на пост "{comment_post.title[:30]}"', # TODO вынести маленькую функцию для красивого сокращения длиннных названий
-                link=f"/profile/{request.user.id}"
+                link=f"/posts/{comment_post.id}#comment-{result['comment'].id}"
             )
         if not result['success']:
             if is_ajax:
@@ -273,7 +273,7 @@ class LikeCommentView(LoginRequiredMixin, View):
                     user_from=request.user,
                     notification_type=Notification.Type.NEW_LIKE,
                     text=f'{request.user.username} поставил(-а) лайк на комментарий "{comment.text[:30]}"',
-                    link=f"/profile/{request.user.id}"
+                    link=f"/posts/{comment.post.id}#comment-{pk}"
                 )
         is_liked = not like_exists
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':

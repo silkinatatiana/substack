@@ -1,22 +1,54 @@
 {% extends 'users/base.html' %}
+{% load static %}
 
 {% block title %}Уведомления{% endblock %}
+{% block extra_css %}
+<style>{% include "notifications/includes/notification_styles.html" %}</style>
+{% endblock %}
 
 {% block content %}
 <h2>Уведомления</h2>
-
+<div class="notification-filters" role="group" aria-label="Фильтр уведомлений">
+    <button type="button" data-filter="all" aria-pressed="true">Все</button>
+    <button type="button" data-filter="read" aria-pressed="false">Прочитано</button>
+    <button type="button" data-filter="unread" aria-pressed="false">Не прочитано</button>
+</div>
 {% if notifications %}
-    <ul class="notification-list">
-        {% for notification in notifications %}
-            <li class="notification-item{% if not notification.is_read %} unread{% endif %}">
-                <a href="{{ notification.link_to }}" class="notification-link" target="_blank" rel="noopener noreferrer">
-                    <div class="notification-text">{{ notification.text }}</div>
-                    <div class="notification-meta">{{ notification.created_at|date:"d.m.Y H:i" }}</div>
-                </a>
-            </li>
-        {% endfor %}
-    </ul>
+    <form id="notification-form" action="{% url 'notifications:list' %}read/" method="post">
+        {% csrf_token %}
+        <div class="notification-toolbar">
+            <button type="button" id="notification-select-all">Выбрать все</button>
+            <button type="submit" id="notification-apply" disabled>Применить</button>
+            <span id="notification-changes" role="status" aria-live="polite"></span>
+        </div>
+        <p class="notification-hint">Отметьте прочитанные и нажмите «Применить».</p>
+        <p id="notification-feedback" role="status" aria-live="polite" hidden></p>
+        <ul class="notification-list" id="notification-list">
+            {% for notification in notifications %}
+                <li class="notification-item{% if not notification.is_read %} unread{% endif %}"
+                    data-notification-id="{{ notification.pk }}"
+                    data-is-read="{{ notification.is_read|yesno:'true,false' }}"
+                    data-read-url="{% url 'notifications:list' %}{{ notification.pk }}/read/">
+                    <input type="checkbox" class="notification-checkbox" name="read_ids" value="{{ notification.pk }}"
+                           aria-label="Прочитано: {{ notification.text }}" {% if notification.is_read %}checked{% endif %}>
+                    <div class="notification-content">
+                        <a href="{{ notification.link_to }}" class="notification-link" target="_blank" rel="noopener noreferrer">
+                            <div class="notification-text">{{ notification.text }}</div>
+                            <div class="notification-meta">{{ notification.created_at|date:"d.m.Y H:i" }}</div>
+                        </a>
+                        <span class="notification-read-status" role="img"
+                              aria-label="{% if notification.is_read %}Прочитано{% else %}Не прочитано{% endif %}"
+                              title="{% if notification.is_read %}Прочитано{% else %}Не прочитано{% endif %}">{% if notification.is_read %}✓{% else %}●{% endif %}</span>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+        <p id="notification-empty-filter" class="empty-state" hidden>В этом фильтре нет уведомлений.</p>
+    </form>
 {% else %}
     <p class="empty-state">Нет уведомлений.</p>
 {% endif %}
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'notifications/js/notifications.js' %}?v=20261028-2" defer></script>
 {% endblock %}
