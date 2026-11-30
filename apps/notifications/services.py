@@ -1,8 +1,52 @@
+import logging
+
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
+from django.db import transaction
+
 from .models import Notification
 
+# TODO настроить логгирование
+# logger = logging.getLogger(name)
 
-def create_notification(user_to, user_from, notification_type, text, link, post=None):
-    return Notification.objects.create(
+
+def send_notification(notification):
+    channel_layer = get_channel_layer()
+
+    try:
+        async_to_sync(channel_layer.group_send)(
+            f'notifications.{notification.user_id}',
+            {
+                'type': 'notification.created',
+                'notification': {
+                    'id': str(notification.pk),
+                    'type': notification.type,
+                    'text': notification.text,
+                    'link_to': notification.link_to,
+                    'is_read': notification.is_read,
+                    'created_at': (
+                        notification.created_at.isoformat()
+                    ),
+                },
+            },
+        )
+    except Exception:
+        pass
+        # logger.exception(
+        #     'Не удалось отправить уведомление %s',
+        #     [notification.pk](https://notification.pk),
+        # )
+
+
+def create_notification(
+    user_to,
+    user_from,
+    notification_type,
+    text,
+    link,
+    post=None,
+):
+    notification = Notification.objects.create(
         user=user_to,
         author=user_from,
         type=notification_type,
@@ -10,3 +54,9 @@ def create_notification(user_to, user_from, notification_type, text, link, post=
         link_to=link,
         post=post,
     )
+
+    transaction.on_commit(
+        lambda: send_notification(notification)
+    )
+
+    return notification

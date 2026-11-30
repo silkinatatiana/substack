@@ -24,3 +24,4 @@ staticfiles/
 *.swp
 *.swo
 .DS_Store
+.dockerignore

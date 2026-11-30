@@ -6,3 +6,6 @@ django-recaptcha==4.1.0
 django-taggit==6.1.0
 pillow==11.2.1
 sqlparse==0.5.5
+redis>=5,<8
+channels[daphne]==4.3.2
+channels-redis==4.3.0

@@ -4,34 +4,40 @@
     if (!form) return;
     const items = [...form.querySelectorAll('.notification-item')];
     const apply = document.getElementById('notification-apply');
+    const select = document.getElementById('notification-select');
     const selectAll = document.getElementById('notification-select-all');
     const feedback = document.getElementById('notification-feedback');
     let filter = 'all';
     let busy = false;
+    let selecting = false;
     const checkbox = item => item.querySelector('.notification-checkbox');
     const isRead = item => item.dataset.isRead === 'true';
-    const changed = () => items.filter(item => checkbox(item).checked !== isRead(item));
+    const selectable = () => items.filter(item => !item.hidden && filter !== 'read');
+    const selected = () => items.filter(item => !item.hidden && checkbox(item).checked);
 
     function refresh() {
         let visible = 0;
         items.forEach(item => {
             item.hidden = filter !== 'all' && isRead(item) !== (filter === 'read');
             if (!item.hidden) visible++;
-            checkbox(item).disabled = busy;
+            checkbox(item).hidden = !selecting || filter === 'read';
+            checkbox(item).disabled = busy || !selecting || filter === 'read';
         });
-        apply.disabled = busy || changed().length === 0;
-        selectAll.disabled = busy || visible === 0;
-        document.getElementById('notification-changes').textContent = changed().length
-            ? `Изменений: ${changed().length}` : '';
+        apply.disabled = busy || selected().length === 0;
+        select.disabled = busy || selectable().length === 0;
+        select.setAttribute('aria-pressed', String(selecting));
+        selectAll.disabled = busy || selectable().length === 0;
+        document.getElementById('notification-changes').textContent = selected().length
+            ? `Выбрано: ${selected().length}` : '';
         document.getElementById('notification-empty-filter').hidden = visible !== 0;
     }
 
     function setRead(item, read) {
         item.dataset.isRead = String(read);
-        checkbox(item).checked = read;
+        checkbox(item).checked = false;
         item.classList.toggle('unread', !read);
         const status = item.querySelector('.notification-read-status');
-        status.textContent = read ? '✓' : '●';
+        status.textContent = read ? '' : '●';
         status.setAttribute('aria-label', read ? 'Прочитано' : 'Не прочитано');
         status.title = read ? 'Прочитано' : 'Не прочитано';
     }
@@ -56,17 +62,34 @@
 
     filters.forEach(button => button.addEventListener('click', () => {
         filter = button.dataset.filter;
+        items.forEach(item => { checkbox(item).checked = false; });
+        feedback.hidden = true;
         filters.forEach(control => control.setAttribute('aria-pressed', String(control === button)));
         refresh();
     }));
-    form.addEventListener('change', refresh);
+    form.addEventListener('change', () => {
+        feedback.hidden = true;
+        refresh();
+    });
+    select.addEventListener('click', () => {
+        if (busy) return;
+        selecting = !selecting;
+        if (!selecting) items.forEach(item => { checkbox(item).checked = false; });
+        feedback.hidden = true;
+        refresh();
+    });
     selectAll.addEventListener('click', () => {
-        items.filter(item => !item.hidden).forEach(item => { checkbox(item).checked = true; });
+        if (busy) return;
+        selecting = true;
+        const visibleItems = selectable();
+        const check = !visibleItems.every(item => checkbox(item).checked);
+        visibleItems.forEach(item => { checkbox(item).checked = check; });
+        feedback.hidden = true;
         refresh();
     });
     form.addEventListener('submit', async event => {
         event.preventDefault();
-        const changes = changed().map(item => ({ id: item.dataset.notificationId, is_read: checkbox(item).checked }));
+        const changes = selected().map(item => ({ id: item.dataset.notificationId, is_read: true }));
         if (busy || !changes.length) return;
         busy = true;
         feedback.hidden = true;

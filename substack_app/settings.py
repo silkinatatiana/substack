@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -31,6 +32,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -79,6 +81,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'substack_app.wsgi.application'
+ASGI_APPLICATION = 'substack_app.asgi.application'
 
 
 # Database
@@ -92,6 +95,17 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+
+REDIS_URL = os.environ.get('REDIS_URL')
+
+if REDIS_URL:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': REDIS_URL,
+        }
+    }
 
 
 # Password validation
@@ -146,3 +160,16 @@ CKEDITOR_CONFIGS = {
 RECAPTCHA_PUBLIC_KEY = '6LcsScstAAAAADQhS6VWAN7Mq6oxSmtKtIqyxJCU'
 RECAPTCHA_PRIVATE_KEY = '6LcsScstAAAAAPlcyxBC6B0f-jbGfWju2f8Q0GKh'
 
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels_redis.core.RedisChannelLayer',
+        'CONFIG': {
+            'hosts': [
+                os.getenv(
+                    'REDIS_URL',
+                    'redis://127.0.0.1:6379/0'
+                )
+            ],
+        },
+    },
+}
