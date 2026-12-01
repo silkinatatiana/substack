@@ -3,6 +3,7 @@ import logging
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from django.db import transaction
+from django.urls import reverse
 
 from .models import Notification
 
@@ -23,6 +24,7 @@ def send_notification(notification):
                     'type': notification.type,
                     'text': notification.text,
                     'link_to': notification.link_to,
+                    'read_url': reverse('notifications:read', args=[notification.pk]),
                     'is_read': notification.is_read,
                     'created_at': (
                         notification.created_at.isoformat()

@@ -13,12 +13,11 @@
     <button type="button" data-filter="read" aria-pressed="false">Прочитано</button>
     <button type="button" data-filter="unread" aria-pressed="false">Не прочитано</button>
 </div>
-{% if notifications %}
     <form id="notification-form" action="{% url 'notifications:read_bulk' %}" method="post">
         {% csrf_token %}
         <div class="notification-toolbar">
-            <button type="button" id="notification-select" aria-pressed="false">Выбрать</button>
-            <button type="button" id="notification-select-all">Выбрать все</button>
+            <button type="button" id="notification-select" aria-pressed="false"{% if not notifications %} disabled{% endif %}>Выбрать</button>
+            <button type="button" id="notification-select-all"{% if not notifications %} disabled{% endif %}>Выбрать все</button>
             <button type="submit" id="notification-apply" disabled>Отметить прочитанными</button>
             <span id="notification-changes" role="status" aria-live="polite"></span>
         </div>
@@ -43,12 +42,21 @@
                 </li>
             {% endfor %}
         </ul>
-        <p id="notification-empty-filter" class="empty-state" hidden>В этом фильтре нет уведомлений.</p>
+        <p id="notification-empty-filter" class="empty-state"{% if notifications %} hidden{% endif %}>{% if notifications %}В этом фильтре нет уведомлений.{% else %}Нет уведомлений.{% endif %}</p>
     </form>
-{% else %}
-    <p class="empty-state">Нет уведомлений.</p>
-{% endif %}
+    <template id="notification-item-template">
+        <li class="notification-item">
+            <input type="checkbox" class="notification-checkbox" hidden name="read_ids">
+            <div class="notification-content">
+                <a class="notification-link" target="_blank" rel="noopener noreferrer">
+                    <div class="notification-text"></div>
+                    <div class="notification-meta"></div>
+                </a>
+                <span class="notification-read-status" role="img"></span>
+            </div>
+        </li>
+    </template>
 {% endblock %}
 {% block extra_js %}
-<script src="{% static 'notifications/js/notifications.js' %}?v=20261103-5" defer></script>
+<script src="{% static 'notifications/js/notifications.js' %}?v=20261201-1" defer></script>
 {% endblock %}

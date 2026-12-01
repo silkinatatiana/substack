@@ -7,6 +7,9 @@
     const select = document.getElementById('notification-select');
     const selectAll = document.getElementById('notification-select-all');
     const feedback = document.getElementById('notification-feedback');
+    const list = document.getElementById('notification-list');
+    const template = document.getElementById('notification-item-template');
+    const emptyState = document.getElementById('notification-empty-filter');
     let filter = 'all';
     let busy = false;
     let selecting = false;
@@ -29,7 +32,8 @@
         selectAll.disabled = busy || selectable().length === 0;
         document.getElementById('notification-changes').textContent = selected().length
             ? `Выбрано: ${selected().length}` : '';
-        document.getElementById('notification-empty-filter').hidden = visible !== 0;
+        emptyState.hidden = visible !== 0;
+        emptyState.textContent = items.length ? 'В этом фильтре нет уведомлений.' : 'Нет уведомлений.';
     }
 
     function setRead(item, read) {
@@ -129,5 +133,38 @@
     }
     form.addEventListener('click', openNotification);
     form.addEventListener('auxclick', openNotification);
+
+    function addNotification(notification) {
+        if (items.some(item => item.dataset.notificationId === notification.id)) return;
+
+        const item = template.content.firstElementChild.cloneNode(true);
+        item.dataset.notificationId = notification.id;
+        item.dataset.readUrl = notification.read_url;
+        item.querySelector('.notification-link').href = notification.link_to;
+        item.querySelector('.notification-text').textContent = notification.text;
+        item.querySelector('.notification-meta').textContent = new Date(notification.created_at)
+            .toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
+        const input = checkbox(item);
+        input.value = notification.id;
+        input.setAttribute('aria-label', `Выбрать уведомление: ${notification.text}`);
+        setRead(item, notification.is_read);
+
+        list.prepend(item);
+        items.unshift(item);
+        refresh();
+    }
+
+    const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
+    const socket = new WebSocket(
+        `${scheme}://${location.host}/ws/notifications/`
+    );
+
+    socket.addEventListener('message', event => {
+        const message = JSON.parse(event.data);
+
+        if (message.type === 'notification.created') {
+            addNotification(message.notification);
+        }
+    });
     refresh();
 })();
