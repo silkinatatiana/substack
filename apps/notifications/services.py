@@ -7,8 +7,7 @@ from django.urls import reverse
 
 from .models import Notification
 
-# TODO настроить логгирование
-# logger = logging.getLogger(name)
+logger = logging.getLogger(__name__)
 
 
 def send_notification(notification):
@@ -33,11 +32,15 @@ def send_notification(notification):
             },
         )
     except Exception:
-        pass
-        # logger.exception(
-        #     'Не удалось отправить уведомление %s',
-        #     [notification.pk](https://notification.pk),
-        # )
+        logger.exception(
+            'Failed to send notification %s',
+            notification.pk,
+        )
+    else:
+        logger.info(
+            'Notification %s sent to channel layer',
+            notification.pk,
+        )
 
 
 def create_notification(
