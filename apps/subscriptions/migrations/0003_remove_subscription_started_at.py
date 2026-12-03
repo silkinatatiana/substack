@@ -12,7 +12,7 @@ class Migration(migrations.Migration):
             state_operations=[],
             database_operations=[
                 migrations.RunSQL(
-                    sql='ALTER TABLE subscriptions_subscription DROP COLUMN started_at;',
+                    sql='ALTER TABLE subscriptions_subscription DROP COLUMN IF EXISTS started_at;',
                     reverse_sql=(
                         'ALTER TABLE subscriptions_subscription '
                         'ADD COLUMN started_at datetime NOT NULL '
