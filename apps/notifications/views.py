@@ -4,7 +4,7 @@ import json
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from .models import Notification
 
@@ -15,6 +15,15 @@ def notification_list(request):
     return render(request, 'notifications/notification_list.html', {
         'notifications': notifications,
     })
+
+
+@login_required
+@require_GET
+def notification_unread_count(request):
+    unread_count = Notification.objects.filter(
+        user=request.user, is_read=False,
+    ).count()
+    return JsonResponse({'unread_count': unread_count})
 
 
 @login_required

@@ -14,8 +14,10 @@
             Чаты
         </a>
         <a href="{% url 'notifications:list' %}"
-           class="sidebar-link{% if request.resolver_match.view_name == 'notifications:list' %} active{% endif %}">
+           class="sidebar-link notification-sidebar-link{% if request.resolver_match.view_name == 'notifications:list' %} active{% endif %}">
             Уведомления
+            <span id="notification-unread-count" class="notification-unread-count"
+                  data-url="{% url 'notifications:unread_count' %}" aria-live="polite" hidden></span>
         </a>
         {% else %}
         <a href="{% url 'users:login' %}"

@@ -7,6 +7,9 @@
     <title>{% block title %}Социальная сеть{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'users/css/base.css' %}?v=20261023-1">
     <link rel="stylesheet" href="{% static 'users/css/avatar_with_status.css' %}?v=1">
+    {% if user.is_authenticated %}
+    <link rel="stylesheet" href="{% static 'notifications/css/toasts.css' %}?v=3">
+    {% endif %}
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -31,6 +34,12 @@
             </div>
         </div>
     </div>
+{% if user.is_authenticated %}
+    <div id="notification-toasts" role="region" aria-label="Входящие уведомления">
+        {% csrf_token %}
+    </div>
+    <script src="{% static 'notifications/js/notification_toasts.js' %}?v=3" defer></script>
+{% endif %}
 {% block extra_js %}{% endblock %}
 </body>
 </html>

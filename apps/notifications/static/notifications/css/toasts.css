@@ -1,0 +1,89 @@
+#notification-toasts {
+    position: fixed;
+    z-index: 1000;
+    top: 18px;
+    right: 18px;
+    width: min(360px, calc(100% - 36px));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: calc(100% - 36px);
+    overflow-y: auto;
+}
+
+.notification-toast {
+    display: flex;
+    align-items: flex-start;
+    background: #fff;
+    border-radius: 14px;
+    border-left: 4px solid #667eea;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+    flex-shrink: 0;
+}
+
+.notification-toast .notification-toast-open {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    text-align: left;
+    background: transparent;
+    color: #333;
+    font-size: 14px;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+}
+
+.notification-toast-open small {
+    align-self: flex-start;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #eef0ff;
+    color: #5059b5;
+    font-weight: 600;
+}
+
+.notification-toast .notification-toast-close {
+    width: 36px;
+    flex-shrink: 0;
+    background: transparent;
+    color: #666;
+    font-size: 24px;
+    padding: 8px;
+}
+
+.notification-toast button:hover {
+    transform: none;
+    background: #f3f4fb;
+}
+
+.notification-toast button:focus-visible {
+    outline: 2px solid #667eea;
+    outline-offset: -2px;
+}
+
+.notification-sidebar-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.notification-unread-count {
+    min-width: 24px;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: #535cbb;
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.notification-unread-count[hidden] {
+    display: none;
+}

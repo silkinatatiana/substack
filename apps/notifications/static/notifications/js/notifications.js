@@ -102,6 +102,9 @@
             const result = await request(form.action, { updates: changes });
             if (result.success !== true) throw new Error('Update not confirmed');
             changes.forEach(update => setRead(items.find(item => item.dataset.notificationId === update.id), update.is_read));
+            document.dispatchEvent(new CustomEvent('notification.read', {
+                detail: changes.map(update => update.id),
+            }));
             showFeedback('Изменения сохранены.');
         } catch {
             showFeedback('Не удалось сохранить изменения. Ваши отметки сохранены на странице — попробуйте применить ещё раз.');
@@ -124,6 +127,9 @@
             const result = await request(item.dataset.readUrl, {});
             if (result.is_read !== true) throw new Error('Update not confirmed');
             setRead(item, true);
+            document.dispatchEvent(new CustomEvent('notification.read', {
+                detail: [item.dataset.notificationId],
+            }));
         } catch {
             showFeedback('Не удалось отметить открытое уведомление прочитанным. Поставьте галочку и нажмите «Применить».');
         } finally {
@@ -154,17 +160,15 @@
         refresh();
     }
 
-    const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
-    const socket = new WebSocket(
-        `${scheme}://${location.host}/ws/notifications/`
-    );
-
-    socket.addEventListener('message', event => {
-        const message = JSON.parse(event.data);
-
-        if (message.type === 'notification.created') {
-            addNotification(message.notification);
-        }
+    document.addEventListener('notification.created', event => {
+        addNotification(event.detail);
+    });
+    document.addEventListener('notification.read', event => {
+        const ids = new Set(event.detail);
+        items.forEach(item => {
+            if (ids.has(item.dataset.notificationId)) setRead(item, true);
+        });
+        refresh();
     });
     refresh();
 })();
