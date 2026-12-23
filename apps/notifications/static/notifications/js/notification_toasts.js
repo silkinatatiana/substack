@@ -24,7 +24,7 @@
             if (!response.ok || response.redirected) return; //Если пока ждали ответ, был отправлен новый запрос, старый ответ игнорируется.
             const { unread_count } = await response.json();
             if (requestId !== countRequest || !Number.isInteger(unread_count) || unread_count < 0) return;
-            counter.textContent = String(unread_count);
+            counter.textContent = unread_count > 99 ? '99+' : String(unread_count);
             counter.setAttribute('aria-label', `Непрочитанных уведомлений: ${unread_count}`);
             counter.hidden = unread_count === 0;
         } catch {
