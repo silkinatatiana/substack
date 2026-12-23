@@ -16,6 +16,23 @@
     {% endif %}
 </div>
 
+<form method="get" class="feed-filters" aria-label="Фильтр постов">
+    <label for="category-filter">Категория</label>
+
+    <select id="category-filter" name="category" class="feed-filter-select">
+        <option value="">Все категории</option>
+
+        {% for category in categories %}
+            <option value="{{ category.slug }}"
+                    {% if current_category_slug == category.slug %}selected{% endif %}>
+                {{ category.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit" class="feed-filter-submit">Показать</button>
+</form>
+
 {% if posts %}
   <ul class="post-list">
     {% for post in posts %}

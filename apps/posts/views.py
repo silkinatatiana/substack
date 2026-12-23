@@ -13,7 +13,7 @@ from apps.subscriptions.models import Subscription
 
 from .access import post_visible_filter, user_can_view_post
 from .forms import PostForm
-from .models import Post, PostImage
+from .models import Post, PostImage, Category
 from ..notifications.models import Notification
 from ..notifications.services import create_notification
 
@@ -83,6 +83,12 @@ class PostListView(ListView):
             qs = qs.filter(tags=tag)
             self.current_tag = tag
 
+        category_slug = self.request.GET.get('category')
+
+        if category_slug:
+            category = get_object_or_404(Category, slug=category_slug)
+            qs = qs.filter(category=category)
+
         return (
             qs
             .filter(post_visible_filter(self.request.user))
@@ -98,6 +104,8 @@ class PostListView(ListView):
 
         context['subscribed_author_ids'] = _subscribed_author_ids(self.request.user)
         context['liked_post_ids'] = _liked_post_ids(self.request.user)
+        context['categories'] = Category.objects.all()
+        context['current_category_slug'] = self.request.GET.get('category', '')
         return context
 
 
