@@ -3,15 +3,20 @@
 
 {% block title %}Уведомления{% endblock %}
 {% block extra_css %}
-<style>{% include "notifications/includes/notification_styles.html" %}</style>
+<link rel="stylesheet" href="{% static 'notifications/css/notification.css' %}">
 {% endblock %}
 
 {% block content %}
 <h2>Уведомления</h2>
 <div class="notification-filters" role="group" aria-label="Фильтр уведомлений">
-    <button type="button" data-filter="all" aria-pressed="true">Все</button>
-    <button type="button" data-filter="read" aria-pressed="false">Прочитано</button>
-    <button type="button" data-filter="unread" aria-pressed="false">Не прочитано</button>
+    <a href="{% url 'notifications:read_list' %}"
+       class="filter-button{% if request.resolver_match.url_name == 'read_list' %} active{% endif %}">
+        Прочитано
+    </a>
+    <a href="{% url 'notifications:unread_list' %}"
+       class="filter-button{% if request.resolver_match.url_name == 'unread_list' %} active{% endif %}">
+        Не прочитано
+    </a>
 </div>
     <form id="notification-form" action="{% url 'notifications:read_bulk' %}" method="post">
         {% csrf_token %}

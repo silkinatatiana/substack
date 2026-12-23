@@ -1,64 +1,88 @@
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Q
+from django.views import View
+from django.views.generic import ListView
+
 import json
 
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
-from django.views.decorators.http import require_GET, require_POST
 
 from .models import Notification
+from .services import normalize_notification_updates, update_notifications_read_status
 
 
-@login_required
-def notification_list(request):
-    notifications = Notification.objects.filter(user=request.user).order_by('-created_at')
-    return render(request, 'notifications/notification_list.html', {
-        'notifications': notifications,
-    })
+class ReadNotificationListView(LoginRequiredMixin, ListView):
+    # атрибуты класса:
+    model = Notification
+    template_name = 'notifications/notification_list.html'
+    context_object_name = 'notifications' # Задаёт имя переменной со списком в шаблоне
+
+    def get_queryset(self):
+        return Notification.objects.filter(
+            user=self.request.user,
+            is_read=True
+        ).order_by('-created_at')
 
 
-@login_required
-@require_GET
-def notification_unread_count(request):
-    unread_count = Notification.objects.filter(
-        user=request.user, is_read=False,
-    ).count()
-    return JsonResponse({'unread_count': unread_count})
+class UnreadNotificationListView(LoginRequiredMixin, ListView):
+    # атрибуты класса:
+    model = Notification
+    template_name = 'notifications/notification_list.html'
+    context_object_name = 'notifications' # Задаёт имя переменной со списком в шаблоне
+
+    def get_queryset(self):
+        return Notification.objects.filter(
+            user=self.request.user,
+            is_read=False
+        ).order_by('-created_at')
 
 
-@login_required
-@require_POST
-def notification_read_bulk(request):
-    try:
-        payload = json.loads(request.body)
-        updates = payload.get('updates') if isinstance(payload, dict) else None
-        if not isinstance(updates, list) or not updates:
-            raise ValueError
-        normalized = []
-        for update in updates:
-            if not isinstance(update, dict) or type(update.get('is_read')) is not bool:
-                raise ValueError
-            pk = update.get('id')
-            if isinstance(pk, bool) or not isinstance(pk, (str, int)):
-                raise ValueError
-            normalized.append((int(pk), update['is_read']))
-    except (ValueError, TypeError):
-        return JsonResponse({'success': False}, status=400)
+class NotificationUnreadCountView(LoginRequiredMixin, View):
+    http_method_names = ["get"]
 
-    with transaction.atomic():
-        owned = Notification.objects.filter(user=request.user, pk__in=[pk for pk, _ in normalized])
-        if owned.count() != len({pk for pk, _ in normalized}):
-            return JsonResponse({'success': False}, status=404)
-        for pk, read in normalized:
-            owned.filter(pk=pk).update(is_read=read)
-    return JsonResponse({'success': True})
+    def get(self, request, *args, **kwargs):
+        unread_count = Notification.objects.filter(
+            user=request.user,
+            is_read=False,
+        ).count()
+
+        return JsonResponse({"unread_count": unread_count})
 
 
-@login_required
-@require_POST
-def notification_read(request, pk):
-    notification = get_object_or_404(Notification, pk=pk, user=request.user)
-    Notification.objects.filter(pk=notification.pk).update(is_read=True)
-    return JsonResponse({'is_read': True})
+class NotificationReadBulkView(LoginRequiredMixin, View):
+    http_method_names = ["post"]
 
-# TODO оставить одну ручку и перевести в cbv
+    def post(self, request, *args, **kwargs):
+        try:
+            payload = json.loads(request.body) # json.loads() преобразует JSON в Python-объект
+            updates = payload.get("updates") if isinstance(payload, dict) else None
+            normalized = normalize_notification_updates(updates)
+        except (ValueError, TypeError):
+            return JsonResponse({"success": False}, status=400)
+
+        try:
+            update_notifications_read_status(
+                user=request.user,
+                updates=normalized,
+            )
+        except Notification.DoesNotExist:
+            return JsonResponse({"success": False}, status=404)
+
+        return JsonResponse({"success": True})
+
+
+class NotificationReadView(LoginRequiredMixin, View):
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        try:
+            update_notifications_read_status(
+                user=request.user,
+                updates=[(pk, True)],
+            )
+        except Notification.DoesNotExist:
+            return JsonResponse({"success": False}, status=404)
+
+        return JsonResponse({"is_read": True})

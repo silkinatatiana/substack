@@ -91,3 +91,25 @@
 #notification-feedback { margin-top: 10px; font-size: 13px; }
 
 .notification-item .notification-checkbox[hidden] { visibility: hidden; }
+
+.filter-button {
+    display: inline-block;
+    padding: 8px 16px;
+    margin-right: 8px;
+    text-decoration: none;
+    color: #333;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.filter-button:hover {
+    background: #f5f5f5;
+}
+
+.filter-button.active {
+    background: #007bff;
+    color: white;
+    border-color: #007bff;
+}

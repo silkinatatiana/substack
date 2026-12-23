@@ -25,6 +25,13 @@ class Notification(TimeStampedModel):
     class Meta:
         verbose_name = 'Уведомление'
         verbose_name_plural = 'Уведомления'
+        indexes = [
+            models.Index(
+                fields=['user', '-created_at'],
+                condition=models.Q(is_read=False),
+                name='notif_unread_user_idx',
+            ),
+        ]
 
     def get_absolute_url(self):
         return reverse('notification/', kwargs={})
