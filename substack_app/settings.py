@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'apps.users',
     'apps.posts',
     'apps.notifications',
+    'apps.private_messages',
     'apps.subscriptions',
     'apps.intersections',
 ]
