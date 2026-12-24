@@ -1,7 +1,35 @@
 from django.db import models
 from django.urls import reverse
 
-from substack_app import settings
+from django.conf import settings
+
+
+class Chat(models.Model):
+    participant_one = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='chats_as_participant_one',
+    )
+    participant_two = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='chats_as_participant_two',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(
+                    participant_one__lt=models.F('participant_two'),
+                ),
+                name='chat_participants_order',
+            ),
+            models.UniqueConstraint(
+                fields=['participant_one', 'participant_two'],
+                name='chat_unique_participants',
+            ),
+        ]
 
 
 class MessageStatus(models.TextChoices):
@@ -24,6 +52,12 @@ class Message(models.Model):
         default=MessageStatus.SENT,
     )
 
+    chat = models.ForeignKey(
+        Chat,
+        on_delete=models.CASCADE,
+        related_name='messages',
+    )
+
     class Meta:
         verbose_name = 'Сообщение'
         verbose_name_plural = 'Сообщения'
@@ -36,7 +70,14 @@ class Message(models.Model):
                 fields=['recipient', 'sender', '-created_at'],
                 name='msg_recipient_sender_date_idx',
             ),
+            models.Index(
+                fields=['chat', '-created_at'],
+                name='msg_chat_created_idx',
+            ),
         ]
 
     def get_absolute_url(self):
-        return reverse('message/', kwargs={})
+        return reverse(
+            'private_messages:chat_detail',
+            kwargs={'pk': self.chat_id},
+        )

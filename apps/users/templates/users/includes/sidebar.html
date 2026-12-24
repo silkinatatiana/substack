@@ -9,8 +9,8 @@
            class="sidebar-link{% if request.resolver_match.view_name == 'users:profile' %} active{% endif %}">
             Профиль
         </a>
-        <a href=""
-           class="sidebar-link{% if request.resolver_match.view_name == 'users:chats' %} active{% endif %}">
+        <a href="{% url 'private_messages:chat_list' %}"
+           class="sidebar-link{% if request.resolver_match.namespace == 'private_messages' %} active{% endif %}">
             Чаты
         </a>
         <a href="{% url 'notifications:unread_list' %}"
