@@ -75,7 +75,6 @@ class PostListView(ListView):
         qs = _post_queryset()
 
         tag_slug = self.kwargs.get('tag_slug')
-        print(tag_slug)
         self.current_tag = None
 
         if tag_slug:
@@ -137,6 +136,7 @@ class PostDetail(DetailView):
         context['liked_post_ids'] = _liked_post_ids(self.request.user)
         context['liked_comment_ids'] = _liked_comment_ids(self.request.user, self.object)
         return context
+
 
 def _save_post_images(post, image_files):
     max_position = post.images.aggregate(Max('position'))['position__max']

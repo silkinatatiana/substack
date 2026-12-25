@@ -1,19 +1,42 @@
+from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import render
+from django.http import HttpResponseBadRequest
+from django.shortcuts import get_object_or_404, redirect
 from django.views import View
 
-
-# Классы чатов: удалить чат, показать чат с сообщениями, показать все чаты в каждом из которых будет отображаться последнее сообщение
-# Классы сообщений: создать и отправить сообщение, отредактировать сообщение, удалить сообщение, показать сообщение в чате
-# Добавить счетчик непрочитанных по аналогии с уведомлениями и добавить сообщения в уведомления
+from apps.private_messages.models import Chat
+from apps.users.forms import User
 
 
 class ChatCreateView(LoginRequiredMixin, View):
-    pass
+    http_method_names = ['post']
+
+    def post(self, request, *args, **kwargs):
+        current_user = request.user
+        recipient = get_object_or_404(User, pk=kwargs['user_id'])
+
+        if current_user.pk == recipient.pk:
+            return HttpResponseBadRequest('Нельзя создать чат с собой')
+
+        first_user, second_user = sorted(
+            [current_user, recipient],
+            key=lambda user: user.pk,
+        )
+
+        chat, created = Chat.objects.get_or_create(
+            participant_one=first_user,
+            participant_two=second_user,
+            defaults={
+                'participant_one_name': first_user.get_username(),
+                'participant_two_name': second_user.get_username(),
+            },
+        )
+
+        return redirect('private_messages:chat_detail', pk=chat.pk)
 
 
 class ChatDetailView(LoginRequiredMixin, View):
-    pass
+    model = Chat
 
 
 class ChatListView(LoginRequiredMixin, View):

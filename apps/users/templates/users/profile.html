@@ -45,6 +45,16 @@
                 {% else %}
                     <a href="{% url 'users:login' %}" class="subscribe-btn">Подписаться</a>
                 {% endif %}
+            {% if me.is_authenticated %}
+                <form method="post"
+                      action="{% url 'private_messages:chat_create' profile_user.pk %}"
+                      class="subscribe-form">
+                    {% csrf_token %}
+                    <button type="submit" class="subscribe-btn">
+                        Написать
+                    </button>
+                </form>
+            {% endif %}
             {% endif %}
         </div>
     </div>

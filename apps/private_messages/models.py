@@ -3,19 +3,25 @@ from django.urls import reverse
 
 from django.conf import settings
 
+from apps.users.models import TimeStampedModel
 
-class Chat(models.Model):
+
+class Chat(TimeStampedModel):
     participant_one = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
         related_name='chats_as_participant_one',
     )
+    participant_one_name = models.CharField(max_length=150, blank=True)
+
     participant_two = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
         related_name='chats_as_participant_two',
     )
-    created_at = models.DateTimeField(auto_now_add=True)
+    participant_two_name = models.CharField(max_length=150, blank=True)
 
     class Meta:
         constraints = [
@@ -38,14 +44,22 @@ class MessageStatus(models.TextChoices):
     ERROR = 'error', 'Ошибка'
 
 
-class Message(models.Model):
+class Message(TimeStampedModel):
     text = models.TextField(verbose_name='Текст сообщения')
-    sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='sent_messages',
-                               verbose_name='Отправитель')
-    recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='received_messages',
-                                  verbose_name='Получатель')
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='sent_messages',
+        verbose_name='Отправитель',
+    )
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='received_messages',
+        verbose_name='Получатель',
+    )
     status = models.CharField(
         max_length=20,
         choices=MessageStatus,
