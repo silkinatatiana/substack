@@ -3,6 +3,7 @@ from django.http import HttpResponseBadRequest
 from django.views import View
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.generic import ListView
 
 from apps.private_messages.models import Chat
 from apps.users.forms import User
@@ -61,8 +62,19 @@ class ChatDetailView(LoginRequiredMixin, View):
         )
 
 
-class ChatListView(LoginRequiredMixin, View):
-    pass
+class ChatListView(LoginRequiredMixin, ListView):
+    model = Chat
+    template_name = 'users/chats.html'
+    context_object_name = 'chats'
+
+    def get_queryset(self):
+        return Chat.objects.filter(
+            Q(participant_one=self.request.user)
+            | Q(participant_two=self.request.user)
+        ).select_related(
+            'participant_one',
+            'participant_two',
+        ).order_by('-updated_at', '-pk')
 
 
 class ChatDeleteView(LoginRequiredMixin, View):

@@ -4,5 +4,17 @@
 
 {% block content %}
 <h2>Чаты</h2>
-<p class="empty-state">Здесь будут ваши личные сообщения.</p>
+    {% for chat in chats %}
+        <div>
+            <a href="{% url 'private_messages:chat_detail' pk=chat.pk %}">
+                {% if chat.participant_one_id == request.user.pk %}
+                    {{ chat.participant_two.username|default:"Удалённый пользователь" }}
+                {% else %}
+                    {{ chat.participant_one.username|default:"Удалённый пользователь" }}
+                {% endif %}
+            </a>
+        </div>
+    {% empty %}
+        <p>У вас пока нет чатов.</p>
+    {% endfor %}
 {% endblock %}
