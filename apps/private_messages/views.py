@@ -1,8 +1,8 @@
-from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponseBadRequest
-from django.shortcuts import get_object_or_404, redirect
 from django.views import View
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.private_messages.models import Chat
 from apps.users.forms import User
@@ -37,6 +37,32 @@ class ChatCreateView(LoginRequiredMixin, View):
 
 class ChatDetailView(LoginRequiredMixin, View):
     model = Chat
+
+    def get(self, request, *args, **kwargs):
+        available_chats = self.model.objects.filter(
+            Q(participant_one=request.user)
+            | Q(participant_two=request.user)
+        )
+
+        chat = get_object_or_404(
+            available_chats,
+            pk=kwargs['pk'],
+        )
+
+        chat_messages = (
+            chat.messages
+            .select_related('sender')
+            .order_by('created_at', 'pk')
+        )
+
+        return render(
+            request,
+            'private_messages/chat_detail.html',
+            {
+                'chat': chat,
+                'chat_messages': chat_messages,
+            },
+        )
 
 
 class ChatListView(LoginRequiredMixin, View):
