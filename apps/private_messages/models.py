@@ -13,7 +13,6 @@ class Chat(TimeStampedModel):
         null=True,
         related_name='chats_as_participant_one',
     )
-    participant_one_name = models.CharField(max_length=150, blank=True)
 
     participant_two = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -21,7 +20,6 @@ class Chat(TimeStampedModel):
         null=True,
         related_name='chats_as_participant_two',
     )
-    participant_two_name = models.CharField(max_length=150, blank=True)
 
     class Meta:
         constraints = [
@@ -36,12 +34,6 @@ class Chat(TimeStampedModel):
                 name='chat_unique_participants',
             ),
         ]
-
-
-class MessageStatus(models.TextChoices):
-    SENT = 'sent', 'Отправлено'
-    DELETED = 'deleted', 'Удалено'
-    ERROR = 'error', 'Ошибка'
 
 
 class Message(TimeStampedModel):
@@ -62,8 +54,12 @@ class Message(TimeStampedModel):
     )
     status = models.CharField(
         max_length=20,
-        choices=MessageStatus,
-        default=MessageStatus.SENT,
+        choices=[
+            ('sent', 'Отправлено'),
+            ('deleted', 'Удалено'),
+            ('error', 'Ошибка'),
+        ],
+        default='sent',
     )
 
     chat = models.ForeignKey(

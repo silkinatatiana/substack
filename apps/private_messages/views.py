@@ -26,10 +26,6 @@ class ChatCreateView(LoginRequiredMixin, View):
         chat, created = Chat.objects.get_or_create(
             participant_one=first_user,
             participant_two=second_user,
-            defaults={
-                'participant_one_name': first_user.get_username(),
-                'participant_two_name': second_user.get_username(),
-            },
         )
 
         return redirect('private_messages:chat_detail', pk=chat.pk)
