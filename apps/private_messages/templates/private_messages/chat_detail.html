@@ -1,19 +1,49 @@
 {% extends 'users/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'private_messages/css/chat.css' %}">
+{% endblock %}
 
 {% block title %}Переписка{% endblock %}
 
 {% block content %}
     <h2>Переписка</h2>
 
-    {% for message in chat_messages %}
-        <div>
-            <strong>
-                {{ message.sender.username|default:"Удалённый пользователь" }}
-            </strong>
-            <p>{{ message.text|linebreaksbr }}</p>
-            <small>{{ message.created_at|date:"d.m.Y H:i" }}</small>
-        </div>
-    {% empty %}
-        <p>Сообщений пока нет.</p>
-    {% endfor %}
+    <div class="chat-history">
+        {% for message in chat_messages %}
+            <div class="chat-message{% if message.sender_id == request.user.pk %} chat-message-own{% endif %}">
+                <strong class="chat-message-author">
+                    {{ message.sender.username|default:"Удалённый пользователь" }}
+                </strong>
+                <p class="chat-message-text">{{ message.text|linebreaksbr }}</p>
+                <small class="chat-message-date">
+                    {{ message.created_at|date:"d.m.Y H:i" }}
+                </small>
+            </div>
+        {% empty %}
+            <p class="empty-state">Сообщений пока нет.</p>
+        {% endfor %}
+    </div>
+
+    <form
+        class="chat-form"
+        method="post"
+        action="{% url 'private_messages:message_create' chat_id=chat.pk %}"
+    >
+        {% csrf_token %}
+
+        <label for="message-text">Сообщение</label>
+        <textarea
+            id="message-text"
+            class="form-control"
+            name="text"
+            rows="3"
+            placeholder="Напишите сообщение"
+            required
+            autofocus
+        ></textarea>
+
+        <button type="submit">Отправить</button>
+    </form>
 {% endblock %}

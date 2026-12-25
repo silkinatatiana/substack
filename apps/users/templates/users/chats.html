@@ -1,20 +1,37 @@
 {% extends 'users/base.html' %}
+{% load static %}
 
 {% block title %}Чаты{% endblock %}
 
+{% block extra_css %}
+    <link rel="stylesheet"
+          href="{% static 'private_messages/css/chat.css' %}?v=3">
+{% endblock %}
+
 {% block content %}
-<h2>Чаты</h2>
-    {% for chat in chats %}
-        <div>
-            <a href="{% url 'private_messages:chat_detail' pk=chat.pk %}">
-                {% if chat.participant_one_id == request.user.pk %}
-                    {{ chat.participant_two.username|default:"Удалённый пользователь" }}
-                {% else %}
-                    {{ chat.participant_one.username|default:"Удалённый пользователь" }}
-                {% endif %}
+    <h2>Чаты</h2>
+
+    <div class="chat-list">
+        {% for chat in chats %}
+            <a class="chat-list-item"
+               href="{% url 'private_messages:chat_detail' pk=chat.pk %}">
+                <span class="chat-list-info">
+                    <span class="chat-list-name">
+                        {% if chat.participant_one_id == request.user.pk %}
+                            {{ chat.participant_two.username|default:"Удалённый пользователь" }}
+                        {% else %}
+                            {{ chat.participant_one.username|default:"Удалённый пользователь" }}
+                        {% endif %}
+                    </span>
+                    <span class="chat-list-caption">
+                        Открыть переписку
+                    </span>
+                </span>
+
+                <span class="chat-list-arrow" aria-hidden="true">→</span>
             </a>
-        </div>
-    {% empty %}
-        <p>У вас пока нет чатов.</p>
-    {% endfor %}
+        {% empty %}
+            <p class="empty-state">У вас пока нет чатов.</p>
+        {% endfor %}
+    </div>
 {% endblock %}

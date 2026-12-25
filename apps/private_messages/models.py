@@ -24,10 +24,9 @@ class Chat(TimeStampedModel):
     class Meta:
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(
-                    participant_one__lt=models.F('participant_two'),
-                ),
-                name='chat_participants_order',
+                condition=~models.Q(
+                participant_one=models.F('participant_two')),
+                name='chat_myself'
             ),
             models.UniqueConstraint(
                 fields=['participant_one', 'participant_two'],
@@ -56,8 +55,8 @@ class Message(TimeStampedModel):
         max_length=20,
         choices=[
             ('sent', 'Отправлено'),
+            ('read', 'Прочитано'),
             ('deleted', 'Удалено'),
-            ('error', 'Ошибка'),
         ],
         default='sent',
     )
