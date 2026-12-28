@@ -24,7 +24,7 @@ class TimeStampedModel(models.Model):
 class User(AbstractUser):
     username = models.CharField(max_length=20, unique=True, verbose_name='Имя пользователя')
     bio = models.TextField(max_length=500, blank=True, verbose_name='Описание')
-    avatar = models.ImageField(blank=True, null=True, upload_to='avatars/', verbose_name='Аватар')
+    avatar = models.ImageField(blank=True, null=True, upload_to='images/avatars/', verbose_name='Аватар')
     website_url = models.URLField(blank=True, max_length=40, verbose_name='Ссылка на сайт')
     tg_name = models.CharField(
         blank=True,

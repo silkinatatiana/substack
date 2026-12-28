@@ -17,6 +17,15 @@
                     {{ message.sender.username|default:"Удалённый пользователь" }}
                 </strong>
                 <p class="chat-message-text">{{ message.text|linebreaksbr }}</p>
+                {% for attachment in message.images.all %}
+                    {% if attachment.image %}
+                        <img
+                            src="{{ attachment.image.url }}"
+                            alt="Изображение сообщения"
+                            style="max-width: 100%; height: auto;"
+                        >
+                    {% endif %}
+                {% endfor %}
                 <small class="chat-message-date">
                     {{ message.created_at|date:"d.m.Y H:i" }}
                 </small>
@@ -29,20 +38,12 @@
     <form
         class="chat-form"
         method="post"
+        enctype="multipart/form-data"
         action="{% url 'private_messages:message_create' chat_id=chat.pk %}"
     >
         {% csrf_token %}
 
-        <label for="message-text">Сообщение</label>
-        <textarea
-            id="message-text"
-            class="form-control"
-            name="text"
-            rows="3"
-            placeholder="Напишите сообщение"
-            required
-            autofocus
-        ></textarea>
+        {{ form.as_p }}
 
         <button type="submit">Отправить</button>
     </form>

@@ -90,3 +90,17 @@ class Message(TimeStampedModel):
             'private_messages:chat_detail',
             kwargs={'pk': self.chat_id},
         )
+
+
+class MessageImage(TimeStampedModel):
+    image = models.ImageField(blank=True, null=True, upload_to='images/messages/', verbose_name='Изображение')
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name='images', verbose_name='Сообщение')
+    position = models.PositiveIntegerField(default=0, verbose_name='Порядок')
+
+    class Meta:
+        verbose_name = 'Изображение'
+        verbose_name_plural = 'Изображения'
+        ordering = ['position', 'created_at']
+
+    def __str__(self):
+        return f"Изображение для {self.message}"

@@ -77,7 +77,7 @@ class Post(TimeStampedModel):
 
 
 class PostImage(TimeStampedModel):
-    image = models.ImageField(blank=True, null=True, upload_to='images/', verbose_name='Изображение')
+    image = models.ImageField(blank=True, null=True, upload_to='images/posts/', verbose_name='Изображение')
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='images', verbose_name='Пост')
     position = models.PositiveIntegerField(default=0, verbose_name='Порядок')
 

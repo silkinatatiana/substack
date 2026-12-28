@@ -5,7 +5,8 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.generic import ListView
 
-from apps.private_messages.models import Chat, Message
+from apps.private_messages.forms import MessageForm
+from apps.private_messages.models import Chat, MessageImage
 from apps.users.forms import User
 
 
@@ -58,6 +59,7 @@ class ChatDetailView(LoginRequiredMixin, View):
             {
                 'chat': chat,
                 'chat_messages': chat_messages,
+                'form': MessageForm(),
             },
         )
 
@@ -105,19 +107,22 @@ class MessageCreateView(LoginRequiredMixin, View):
                 'Нельзя отправить сообщение удалённому пользователю'
             )
 
-        text = request.POST.get('text', '').strip()
+        form = MessageForm(request.POST, request.FILES) # Поскольку файлы находятся в request.FILES, это тоже передавать в форму
+        if not form.is_valid():
+            return HttpResponseBadRequest(form.errors['text'][0])
 
-        if not text:
-            return HttpResponseBadRequest(
-                'Сообщение не может быть пустым'
+        message = form.save(commit=False)
+        message.chat = chat
+        message.sender = request.user
+        message.recipient_id = recipient_id
+        message.save()
+
+        for position, image in enumerate(form.cleaned_data.get('images', [])):
+            MessageImage.objects.create(
+                message=message,
+                image=image,
+                position=position,
             )
-
-        Message.objects.create(
-            chat=chat,
-            sender=request.user,
-            recipient_id=recipient_id,
-            text=text,
-        )
 
         chat.save(update_fields=['updated_at'])
 
