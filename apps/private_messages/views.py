@@ -109,7 +109,9 @@ class MessageCreateView(LoginRequiredMixin, View):
 
         form = MessageForm(request.POST, request.FILES) # Поскольку файлы находятся в request.FILES, это тоже передавать в форму
         if not form.is_valid():
-            return HttpResponseBadRequest(form.errors['text'][0])
+            return HttpResponseBadRequest('\n'.join(
+                error for errors in form.errors.values() for error in errors
+            ))
 
         message = form.save(commit=False)
         message.chat = chat

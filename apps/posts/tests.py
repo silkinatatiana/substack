@@ -52,6 +52,22 @@ class ContentFormTests(SimpleTestCase):
         self.assertEqual(len(form.cleaned_data['images']), 1)
         self.assertNotIn('required', form.fields['text'].widget_attrs(form.fields['text'].widget))
 
+    def test_message_image_count_limit(self):
+        content = io.BytesIO()
+        Image.new('RGB', (1, 1)).save(content, format='PNG')
+        for count in (10, 11):
+            with self.subTest(count=count):
+                images = [
+                    SimpleUploadedFile(f'{index}.png', content.getvalue(), content_type='image/png')
+                    for index in range(count)
+                ]
+                form = MessageForm(data={'text': ''}, files={'images': images})
+                self.assertEqual(form.is_valid(), count == 10)
+                if count == 11:
+                    self.assertIn('не более 10', form.errors['images'][0])
+                    self.assertNotIn('text', form.errors)
+                self.assertEqual(form.fields['images'].widget.attrs['data-max-files'], 10)
+
     def test_multiple_images_are_validated_and_readable(self):
         content = io.BytesIO()
         Image.new('RGB', (1, 1)).save(content, format='PNG')

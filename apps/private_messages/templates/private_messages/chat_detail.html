@@ -17,15 +17,19 @@
                     {{ message.sender.username|default:"Удалённый пользователь" }}
                 </strong>
                 <p class="chat-message-text">{{ message.text|linebreaksbr }}</p>
-                {% for attachment in message.images.all %}
-                    {% if attachment.image %}
-                        <img
-                            src="{{ attachment.image.url }}"
-                            alt="Изображение сообщения"
-                            style="max-width: 100%; height: auto;"
-                        >
-                    {% endif %}
-                {% endfor %}
+                <div class="chat-message-images">
+                    {% for attachment in message.images.all %}
+                        {% if attachment.image %}
+                            <a href="{{ attachment.image.url }}" target="_blank" rel="noopener">
+                                <img
+                                    src="{{ attachment.image.url }}"
+                                    alt="Изображение сообщения"
+                                    loading="lazy"
+                                >
+                            </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
                 <small class="chat-message-date">
                     {{ message.created_at|date:"d.m.Y H:i" }}
                 </small>
@@ -43,8 +47,34 @@
     >
         {% csrf_token %}
 
-        {{ form.as_p }}
+        {{ form.non_field_errors }}
+        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+        {% for field in form.visible_fields %}
+            {% if field.name == 'images' %}
+                <div class="chat-attachments">
+                    <label class="chat-attachment-picker" for="{{ field.id_for_label }}">
+                        {{ field }}
+                        <span class="chat-attachment-button">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m21.4 11.6-9.2 9.2a6 6 0 0 1-8.5-8.5l10-10a4 4 0 0 1 5.7 5.7l-10 10a2 2 0 0 1-2.8-2.8l9.2-9.2"/>
+                            </svg>
+                            <span>Прикрепить фото</span>
+                        </span>
+                    </label>
+                    <span class="chat-attachment-status" aria-live="polite">JPG, PNG · до 5 МБ на файл</span>
+                    <span class="chat-attachment-notice" role="alert" hidden></span>
+                    <div class="chat-attachment-previews" role="list" aria-label="Выбранные изображения" hidden></div>
+                </div>
+                {{ field.errors }}
+            {% else %}
+                <p>{{ field.as_field_group }}</p>
+            {% endif %}
+        {% endfor %}
 
         <button type="submit">Отправить</button>
     </form>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'private_messages/js/chat-attachments.js' %}" defer></script>
 {% endblock %}
