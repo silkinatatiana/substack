@@ -73,8 +73,18 @@
 
         <button type="submit">Отправить</button>
     </form>
+
+    <dialog class="image-viewer" id="image-viewer">
+        <button type="button" class="viewer-close" aria-label="Закрыть">×</button>
+        <button type="button" class="viewer-prev" aria-label="Предыдущее фото">‹</button>
+
+        <img class="viewer-image" alt="Изображение сообщения">
+
+        <button type="button" class="viewer-next" aria-label="Следующее фото">›</button>
+    </dialog>
 {% endblock %}
 
 {% block extra_js %}
     <script src="{% static 'private_messages/js/chat-attachments.js' %}" defer></script>
+    <script src="{% static 'private_messages/js/chat-image-viewer.js' %}" defer></script>
 {% endblock %}
